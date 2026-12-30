@@ -1,0 +1,80 @@
+# eFORGE-285K
+
+[eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version for the Illumina Infinium Mouse Methylation BeadChip (MM285 A2) compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
+
+## HPC quick start (SQLite database included)
+
+The [29 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz) includes the code, a 100-probe example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
+
+Run these commands in a fresh directory on the cluster. Use a compute node for the analysis if your cluster requires it.
+
+```bash
+wget https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz
+tar -xzf eFORGE-285K-hpc.tar.gz
+cd eFORGE-285K
+python3 --version
+python3 mouse/eforge.py example.txt --out example_results
+```
+
+The example should retain 100 probes and test 197 profiles. Open `example_results/results.html` for the ranked results and Manhattan plot PDF.
+
+The program automatically reads `build/mouse/eforge_1.2.db` (138 MiB unpacked). It stores precomputed overlaps for 262,467 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz.sha256)
+
+If you cloned the repository, run this from the repository root instead of downloading the package again.
+
+```bash
+tar -xzf dist/eFORGE-285K-hpc.tar.gz --strip-components=1 \
+  eFORGE-285K/build/mouse/eforge_1.2.db eFORGE-285K/example.txt
+```
+
+## Run your own analysis
+
+Put one full Illumina probe ID per line in `probes.txt`. At least five probes must remain after filtering. Choose a new output directory for each run.
+
+```bash
+python3 mouse/eforge.py probes.txt --out my_results --correction BY --reps 1000
+```
+
+Use `--correction BH` for Benjamini–Hochberg. Each run writes the Manhattan PDF, `results.html`, `results.tsv`, background counts and a filtering and matching summary in `run.json`.
+
+For Slurm, submit the same analysis from the eFORGE-285K directory. Adjust resources and account settings for your cluster.
+
+```bash
+sbatch --cpus-per-task=1 --mem=4G --time=00:30:00 \
+  --wrap="python3 mouse/eforge.py probes.txt --out slurm_results"
+```
+
+## Optional reference rebuild
+
+To build a separate database, place the files below in `inputs/` and choose a new output directory. Use `--reference build/rebuilt` when running eFORGE with that database.
+
+```bash
+python3 mouse/build_285.py --inputs inputs --out build/rebuilt
+```
+
+- [Illumina Mouse A2 manifest](https://support.illumina.com/downloads/infinium-mouse-methylation-manifest-file.html) saved as `illumina-mouse-manifest.zip`
+- [Mouse atlas File S1](https://www.biorxiv.org/content/biorxiv/early/2020/06/28/2020.06.26.172718/DC6/embed/media-6.gz?download=true) saved as `mouse-atlas-mm10.bed.gz`
+- [UCSC mm10 genome](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/bigZips/) files `mm10.2bit` and `mm10.chrom.sizes`, plus [RefSeq](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/refGene.txt.gz) saved as `mm10.refGene.txt.gz`
+
+## Defaults
+
+Each genomic position counts once. eFORGE skips probes within 1,000 bp of a retained probe. Use `--noproxy` to disable this distance filter.
+
+The full reference contains 262,467 unique probe positions. Each of 1,000 background sets matches the retained counts in 21 bins defined by RefSeq gene region and island context. Sampling excludes retained probes and proceeds without replacement within a set.
+
+For each profile, eFORGE adds one to the total background hits, divides by the total background probes drawn and rounds to six decimals for a one-sided binomial test. Benjamini–Yekutieli correction is applied across the 197 profiles. Use `--correction BH` for Benjamini–Hochberg or `--help` for other options.
+
+## Background bin sizes
+
+Counts are unique probe positions in the full reference, before excluding the retained probes for a run. Shore and shelf form a single matching category.
+
+| RefSeq gene region | Island | Shore + shelf | Open sea | Total |
+|:---|---:|---:|---:|---:|
+| TSS200 | 5,839 | 4,685 | 7,359 | 17,883 |
+| TSS1500 | 5,172 | 11,699 | 7,241 | 24,112 |
+| First exon | 6,184 | 2,895 | 8,653 | 17,732 |
+| Body | 6,724 | 15,131 | 84,293 | 106,148 |
+| 3′ UTR | 148 | 904 | 2,815 | 3,867 |
+| 5′ UTR | 1,579 | 3,796 | 11,283 | 16,658 |
+| Intergenic | 1,845 | 4,673 | 69,549 | 76,067 |
+| **Total** | **27,491** | **43,783** | **191,193** | **262,467** |
