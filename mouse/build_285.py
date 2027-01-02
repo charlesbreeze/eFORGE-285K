@@ -1,4 +1,4 @@
-"""Build the Illumina Mouse MM285 A2 reference. See README.md for files and commands."""
+"""Build the Illumina Infinium Mouse Methylation BeadChip (MM285) reference. See README.md for files and commands."""
 
 from pathlib import Path
 import tempfile
@@ -57,7 +57,7 @@ def main():
         all(sizes[c] == genome.data[c][0] for c in CANON),
         "Chromosome size disagreement",
     )
-    print("Reading the Illumina Mouse A2 manifest", flush=True)
+    print("Reading the MM285 v1.0 A2 manifest", flush=True)
     probes, aliases, base = core.load_probes(source["manifest"], sizes)
     require(
         base["manifest_assay_rows"] == 287050 and len(probes) == 261600,

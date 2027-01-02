@@ -299,7 +299,7 @@ def write_reference(out, probes, aliases, index, samples, bits, metadata, perl=N
         "INSERT INTO array VALUES (1, ?, ?, ?)",
         (
             "mouse",
-            "Illumina Mouse Methylation MM285 A2 (mm10 unique probe positions)",
+            "Illumina Infinium Mouse Methylation BeadChip (MM285), v1.0 A2 manifest (mm10 unique probe positions)",
             "Mus musculus",
         ),
     )
@@ -310,7 +310,7 @@ def write_reference(out, probes, aliases, index, samples, bits, metadata, perl=N
         "INSERT INTO probe_annotation_info VALUES (1, ?, ?, ?)",
         (
             "UCSC mm10 refGene; explicit priority",
-            "Illumina Mouse A2 island annotation",
+            "MM285 v1.0 A2 island annotation",
             SOURCES["refgene"],
         ),
     )

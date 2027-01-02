@@ -1,10 +1,10 @@
 # eFORGE-285K
 
-[eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version for the Illumina Infinium Mouse Methylation BeadChip (MM285 A2) compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
+[eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version supports the Illumina [Infinium Mouse Methylation BeadChip](https://www.illumina.com/products/by-type/microarray-kits/infinium-mouse-methylation.html) (MM285). It uses the v1.0 A2 manifest and compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
 
 ## HPC quick start (SQLite database included)
 
-The [29 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz) includes the code, a 100-probe example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
+The [29 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz) includes the code, a 103-probe example and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
 
 Run these commands in a fresh directory on the cluster. Use a compute node for the analysis if your cluster requires it.
 
@@ -16,7 +16,7 @@ python3 --version
 python3 mouse/eforge.py example.txt --out example_results
 ```
 
-The example should retain 100 probes and test 197 profiles. Open `example_results/results.html` for the ranked results and Manhattan plot PDF.
+The example contains 103 probes. The default 1 kb filter removes three nearby probes and retains 100 for testing across 197 profiles. To keep all 103, run `python3 mouse/eforge.py example.txt --noproxy --out example_unfiltered`. Open `example_results/results.html` for the ranked results and Manhattan plot PDF.
 
 The program automatically reads `build/mouse/eforge_1.2.db` (138 MiB unpacked). It stores precomputed overlaps for 262,467 probe positions across all 197 profiles, so you do not need the original DNase files. [SHA-256 checksum](https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz.sha256)
 
@@ -52,7 +52,7 @@ To build a separate database, place the files below in `inputs/` and choose a ne
 python3 mouse/build_285.py --inputs inputs --out build/rebuilt
 ```
 
-- [Illumina Mouse A2 manifest](https://support.illumina.com/downloads/infinium-mouse-methylation-manifest-file.html) saved as `illumina-mouse-manifest.zip`
+- [Illumina Infinium Mouse Methylation BeadChip v1.0 A2 manifest](https://support.illumina.com/downloads/infinium-mouse-methylation-manifest-file.html) saved as `illumina-mouse-manifest.zip`
 - [Mouse atlas File S1](https://www.biorxiv.org/content/biorxiv/early/2020/06/28/2020.06.26.172718/DC6/embed/media-6.gz?download=true) saved as `mouse-atlas-mm10.bed.gz`
 - [UCSC mm10 genome](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/bigZips/) files `mm10.2bit` and `mm10.chrom.sizes`, plus [RefSeq](https://hgdownload.soe.ucsc.edu/goldenPath/mm10/database/refGene.txt.gz) saved as `mm10.refGene.txt.gz`
 
