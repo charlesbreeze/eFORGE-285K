@@ -2,7 +2,7 @@
 
 [eFORGE](https://github.com/charlesbreeze/eFORGE) tests whether a list of DNA methylation probes overlaps DNase I hypersensitive sites more often than expected by chance. This Python version supports the Illumina [Infinium Mouse Methylation BeadChip](https://www.illumina.com/products/by-type/microarray-kits/infinium-mouse-methylation.html) (MM285). It uses the v1.0 A2 manifest and compares your probes with matched background sets across 197 mouse tissue and cell profiles (mm10).
 
-## HPC quick start (SQLite database included)
+## HPC quick start  
 
 The [29 MB download](https://raw.githubusercontent.com/charlesbreeze/eFORGE-285K/main/dist/eFORGE-285K-hpc.tar.gz) includes the code, a liver example with 195 hypomethylated probes and the **prebuilt SQLite database**. You only need Python 3.10 or later with SQLite support. No pip, Conda or database build is required.
 
